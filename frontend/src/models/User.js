@@ -57,11 +57,11 @@ export class Staff extends User {
 
 export class Admin extends Staff {
   allowedRoutes() {
-    return [...super.allowedRoutes(), '/admin/menu', '/admin/categories', '/admin/users', '/admin/feedback'];
+    return [...super.allowedRoutes(), '/admin/dashboard', '/admin/menu', '/admin/categories', '/admin/users', '/admin/feedback'];
   }
 
   get homeRoute() {
-    return '/admin/menu';
+    return '/admin/dashboard';
   }
 
   get roleLabel() {

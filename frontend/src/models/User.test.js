@@ -24,11 +24,13 @@ describe('User classes', () => {
     expect(admin.canAccess('/admin/users')).toBe(true);
     expect(admin.canAccess('/admin/feedback')).toBe(true);
     expect(staff.canAccess('/admin/feedback')).toBe(false);
+    expect(admin.canAccess('/admin/dashboard')).toBe(true);
+    expect(staff.canAccess('/admin/dashboard')).toBe(false);
   });
 
   it('sends each role to its own home page', () => {
     expect(createUser({ role: 'customer' }).homeRoute).toBe('/menu');
     expect(createUser({ role: 'staff' }).homeRoute).toBe('/kitchen');
-    expect(createUser({ role: 'admin' }).homeRoute).toBe('/admin/menu');
+    expect(createUser({ role: 'admin' }).homeRoute).toBe('/admin/dashboard');
   });
 });

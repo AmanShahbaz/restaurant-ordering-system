@@ -51,6 +51,7 @@ export const httpApi = {
 
   getMyOrders: () => request('/api/orders/mine'),
   getAllOrders: () => request('/api/orders'),
+  getSalesStats: () => request('/api/stats/sales'),
   createOrder: (data) => request('/api/orders', { method: 'POST', body: data }),
   updateOrderStatus: (id, status) => request(`/api/orders/${id}/status`, { method: 'PATCH', body: { status } }),
   cancelOrder: (id) => request(`/api/orders/${id}/cancel`, { method: 'PATCH' }),

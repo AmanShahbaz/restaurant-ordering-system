@@ -1,21 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useRealtime } from '../hooks/useRealtime.js';
-import { formatPrice } from '../utils/cart.js';
+import { navigate, useHashQuery } from '../hooks/useHashRoute.js';
 import { RESTAURANT_NAME } from '../config.js';
-import DishImage from '../components/DishImage.jsx';
+import DishCard from '../components/DishCard.jsx';
+import { categoryPath, filterDishes } from '../utils/menu.js';
+import DishModal from '../components/DishModal.jsx';
 
-export default function Menu() {
-  const { user } = useAuth();
-  const { add } = useCart();
-  const notify = useToast();
+// Categories and dishes from the API, refreshed live when the menu changes
+function useMenuData() {
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -42,17 +40,50 @@ export default function Menu() {
   // After (re)connecting, fetch anything that was missed while offline
   useRealtime(['connection:status'], (e) => e.payload === 'open' && load());
 
-  const canOrder = user?.canAccess('/cart');
-  const term = search.trim().toLowerCase();
-  const visible = items.filter(
-    (i) =>
-      (activeCategory === 'all' || i.categoryId === activeCategory) &&
-      (!term || i.name.toLowerCase().includes(term) || i.description.toLowerCase().includes(term))
-  );
+  return { categories, items, loading, error };
+}
 
-  function handleAdd(item) {
-    add(item);
-    notify(`${item.name} added to cart`, 'success');
+// Choosing a category (from the navbar or a link) scrolls smoothly to the
+// dishes. An unknown category id just shows all dishes, without scrolling.
+function useScrollOnCategoryChange(ref, activeCategory) {
+  const previous = useRef(activeCategory);
+  useEffect(() => {
+    if (previous.current === activeCategory) return;
+    previous.current = activeCategory;
+    const el = ref.current;
+    if (!el || (activeCategory === 'all' && el.getBoundingClientRect().top >= 0)) return;
+    if (Math.abs(el.getBoundingClientRect().top - 70) < 20) return; // already there
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [ref, activeCategory]);
+}
+
+export default function Menu() {
+  const { user } = useAuth();
+  const { add } = useCart();
+  const notify = useToast();
+  const { categories, items, loading, error } = useMenuData();
+  const [search, setSearch] = useState('');
+  const [openId, setOpenId] = useState(null);
+  const toolbar = useRef(null);
+
+  // The chosen category lives in the address (#/menu?category=…), so the
+  // navbar's Categories menu, the chips and the back button all agree
+  const requested = useHashQuery('category');
+  const activeCategory = categories.some((c) => c.id === requested) ? requested : 'all';
+  useScrollOnCategoryChange(toolbar, activeCategory);
+
+  const chooseCategory = (id) => navigate(categoryPath(id));
+  const categoryName = (id) => categories.find((c) => c.id === id)?.name || '';
+
+  const canOrder = Boolean(user?.canAccess('/cart'));
+  const term = search.trim();
+  const visible = filterDishes(items, activeCategory, search);
+  const openItem = items.find((i) => i.id === openId);
+  const closeModal = useCallback(() => setOpenId(null), []);
+
+  function handleAdd(item, qty = 1) {
+    add(item, qty);
+    notify(`${qty > 1 ? `${qty} × ` : ''}${item.name} added to cart`, 'success');
   }
 
   return (
@@ -62,45 +93,69 @@ export default function Menu() {
         <p>Order online for pickup or delivery – track your order live.</p>
       </div>
 
-      <div className="toolbar">
-        <div className="chips">
-          <button className={`chip ${activeCategory === 'all' ? 'active' : ''}`} onClick={() => setActiveCategory('all')}>
-            All
-          </button>
-          {categories.map((c) => (
-            <button key={c.id} className={`chip ${activeCategory === c.id ? 'active' : ''}`} onClick={() => setActiveCategory(c.id)}>
-              {c.name}
-            </button>
-          ))}
-        </div>
+      <div className="toolbar" ref={toolbar}>
+        <CategoryChips categories={categories} active={activeCategory} onChoose={chooseCategory} />
         <input className="search" type="search" placeholder="Search dishes…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search dishes" />
       </div>
 
+      {!loading && <MenuHeading title={categoryName(activeCategory) || 'All dishes'} count={visible.length} search={term} />}
       {loading && <p className="muted">Loading menu…</p>}
       {error && <p className="error banner">{error}</p>}
       {!loading && visible.length === 0 && <p className="muted">No dishes match your search.</p>}
 
-      <div className="grid">
+      {/* The key restarts the fade-in each time the category changes */}
+      <div className="grid fade-in" key={activeCategory}>
         {visible.map((item) => (
-          <article key={item.id} className={`card dish ${item.available ? '' : 'unavailable'}`}>
-            <DishImage item={item} />
-            <h3>{item.name}</h3>
-            <p className="muted">{item.description}</p>
-            <div className="dish-footer">
-              <strong>{formatPrice(item.price)}</strong>
-              {!item.available ? (
-                <span className="tag">Sold out</span>
-              ) : canOrder ? (
-                <button className="btn btn-sm" onClick={() => handleAdd(item)}>
-                  Add +
-                </button>
-              ) : !user ? (
-                <a href="#/login" className="btn btn-ghost btn-sm">Log in to order</a>
-              ) : null}
-            </div>
-          </article>
+          <DishCard
+            key={item.id}
+            item={item}
+            canOrder={canOrder}
+            isGuest={!user}
+            onOpen={() => setOpenId(item.id)}
+            onAdd={() => handleAdd(item)}
+          />
         ))}
       </div>
+
+      {openItem && (
+        <DishModal
+          item={openItem}
+          categoryName={categoryName(openItem.categoryId)}
+          canOrder={canOrder}
+          isGuest={!user}
+          onClose={closeModal}
+          onAdd={(qty) => {
+            handleAdd(openItem, qty);
+            closeModal();
+          }}
+        />
+      )}
     </section>
+  );
+}
+
+function CategoryChips({ categories, active, onChoose }) {
+  const chip = (id, label) => (
+    <button key={id} role="tab" aria-selected={active === id} className={`chip ${active === id ? 'active' : ''}`} onClick={() => onChoose(id)}>
+      {label}
+    </button>
+  );
+  return (
+    <div className="chips" role="tablist" aria-label="Categories">
+      {chip('all', 'All')}
+      {categories.map((c) => chip(c.id, c.name))}
+    </div>
+  );
+}
+
+function MenuHeading({ title, count, search }) {
+  return (
+    <p className="menu-heading">
+      <strong>{title}</strong>
+      <span className="muted">
+        {' '}· {count} {count === 1 ? 'dish' : 'dishes'}
+        {search && ` matching “${search}”`}
+      </span>
+    </p>
   );
 }

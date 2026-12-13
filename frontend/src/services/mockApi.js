@@ -6,6 +6,7 @@ import { getToken } from './session.js';
 import { publishLocal } from './realtime.js';
 import { isValidTransition } from '../utils/orderStatus.js';
 import { deliveryFee } from '../utils/cart.js';
+import { salesStatsFrom } from './mockStats.js';
 
 const delay = (ms = 200) => new Promise((r) => setTimeout(r, ms));
 const publicUser = ({ password: _password, ...rest }) => rest;
@@ -140,6 +141,13 @@ export const mockApi = {
     const db = loadDb();
     requireRole(db, 'staff', 'admin');
     return [...db.orders].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  },
+
+  async getSalesStats() {
+    await delay(100);
+    const db = loadDb();
+    requireRole(db, 'admin');
+    return salesStatsFrom(db.orders, new Date());
   },
 
   async createOrder({ items, orderType, address, phone, notes }) {

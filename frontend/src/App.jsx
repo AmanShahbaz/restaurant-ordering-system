@@ -13,6 +13,7 @@ import AdminMenu from './pages/AdminMenu.jsx';
 import AdminCategories from './pages/AdminCategories.jsx';
 import AdminUsers from './pages/AdminUsers.jsx';
 import AdminFeedback from './pages/AdminFeedback.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 import Contact from './pages/Contact.jsx';
 import Feedback from './pages/Feedback.jsx';
 
@@ -28,6 +29,7 @@ const PROTECTED_ROUTES = {
   '/cart': Cart,
   '/orders': MyOrders,
   '/kitchen': Kitchen,
+  '/admin/dashboard': AdminDashboard,
   '/admin/menu': AdminMenu,
   '/admin/categories': AdminCategories,
   '/admin/users': AdminUsers,
