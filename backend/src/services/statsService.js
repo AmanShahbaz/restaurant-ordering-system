@@ -4,6 +4,7 @@
 import { Order } from '../models/Order.js';
 import { config } from '../config.js';
 import { dayKey, fillSeries, lastDays, lastMonths, monthKey } from '../utils/salesDates.js';
+import { PAYMENT_METHODS } from '../utils/paymentRules.js';
 
 export const DAYS_SHOWN = 14;
 export const MONTHS_SHOWN = 12;
@@ -27,7 +28,7 @@ export async function getSalesStats(now = new Date(), timeZone = config.timezone
   const daySince = new Date(now.getTime() - (DAYS_SHOWN + 1) * 24 * 3600 * 1000);
   const monthSince = new Date(now.getTime() - (MONTHS_SHOWN * 31 + 1) * 24 * 3600 * 1000);
 
-  const [dailyRows, monthlyRows, statusRows, allTime, topItems, recentOrders] = await Promise.all([
+  const [dailyRows, monthlyRows, statusRows, allTime, topItems, recentOrders, paymentRows] = await Promise.all([
     groupBy('%Y-%m-%d', daySince, timeZone),
     groupBy('%Y-%m', monthSince, timeZone),
     Order.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
@@ -47,6 +48,10 @@ export async function getSalesStats(now = new Date(), timeZone = config.timezone
       { $limit: TOP_ITEMS },
     ]),
     Order.find().sort({ createdAt: -1 }).limit(RECENT_ORDERS),
+    Order.aggregate([
+      { $match: notCancelled },
+      { $group: { _id: { $ifNull: ['$paymentMethod', 'cash'] }, ...sumRevenue } },
+    ]),
   ]);
 
   const daily = fillSeries(days, dailyRows);
@@ -68,5 +73,10 @@ export async function getSalesStats(now = new Date(), timeZone = config.timezone
     monthly,
     topItems: topItems.map(({ _id, name, quantity, revenue }) => ({ menuItemId: String(_id), name, quantity, revenue })),
     recentOrders,
+    // Every method, in a fixed order, with zeros for methods not used yet
+    paymentMethods: PAYMENT_METHODS.map((method) => {
+      const row = paymentRows.find((r) => r._id === method);
+      return { method, revenue: row?.revenue ?? 0, orders: row?.orders ?? 0 };
+    }),
   };
 }

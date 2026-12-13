@@ -4,6 +4,8 @@ import { nextOrderNumber } from '../models/Counter.js';
 import { events } from '../events.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../errors.js';
 import { calculateTotals, isValidTransition } from '../utils/orderRules.js';
+import { paymentAfterStatusChange } from '../utils/paymentRules.js';
+import { takePayment } from './paymentService.js';
 import { cleanOrder } from '../utils/validation.js';
 
 export function listCustomerOrders(customerId) {
@@ -17,9 +19,13 @@ export function listAllOrders() {
 export async function createOrder(body, customer) {
   const { items, ...details } = cleanOrder(body);
   const lines = await priceLines(items);
+  const totals = calculateTotals(lines, details.orderType);
+  // Online and card payments are taken before the order is saved
+  const payment = await takePayment({ method: details.paymentMethod, amount: totals.total });
   const order = await Order.create({
     ...details,
-    ...calculateTotals(lines, details.orderType),
+    ...totals,
+    ...payment,
     items: lines,
     number: await nextOrderNumber(),
     customerId: customer.id,
@@ -62,7 +68,7 @@ async function changeStatus(order, status) {
   // the same moment as the kitchen starts cooking, only one of them succeeds.
   const updated = await Order.findOneAndUpdate(
     { _id: order.id, status: order.status },
-    { status },
+    { status, paymentStatus: paymentAfterStatusChange(order.paymentStatus, status) },
     { returnDocument: 'after' }
   );
   if (!updated) throw new ConflictError('This order was just changed by someone else');

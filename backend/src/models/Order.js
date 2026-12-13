@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { schemaOptions } from './jsonOptions.js';
 import { ORDER_STATUSES } from '../utils/orderRules.js';
+import { PAYMENT_METHODS, PAYMENT_STATUSES } from '../utils/paymentRules.js';
 
 const { ObjectId } = mongoose.Schema.Types;
 
@@ -30,6 +31,10 @@ const orderSchema = new mongoose.Schema(
     deliveryFee: { type: Number, required: true },
     total: { type: Number, required: true },
     status: { type: String, enum: ORDER_STATUSES, default: 'placed' },
+    // Older orders without these fields are read as cash / unpaid
+    paymentMethod: { type: String, enum: PAYMENT_METHODS, default: 'cash' },
+    paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: 'unpaid' },
+    paymentRef: { type: String, default: '' },
   },
   schemaOptions
 );

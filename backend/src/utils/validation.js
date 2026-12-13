@@ -5,6 +5,7 @@
 // { "email": { "$ne": null } }.
 import { ValidationError } from '../errors.js';
 import { ROLES } from '../models/User.js';
+import { PAYMENT_METHODS } from './paymentRules.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9\s-]{10,15}$/;
@@ -93,7 +94,15 @@ export function cleanOrder(body = {}) {
     address: body.orderType === 'delivery' ? text(body.address, 'Delivery address', { min: 5, max: 300 }) : '',
     phone,
     notes: text(body.notes, 'Notes', { max: 500 }),
+    paymentMethod: cleanPaymentMethod(body.paymentMethod),
   };
+}
+
+// Cash if not given (older clients); otherwise one of the known methods
+function cleanPaymentMethod(method) {
+  if (method === undefined) return 'cash';
+  if (!PAYMENT_METHODS.includes(method)) throw new ValidationError('Choose a payment method');
+  return method;
 }
 
 // Also merges repeated lines for the same dish into one

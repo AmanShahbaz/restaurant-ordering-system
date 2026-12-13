@@ -108,3 +108,52 @@ describe('demo menu', () => {
     expect(await findDish(http, 'Club Sandwich')).toBeTruthy();
   });
 });
+
+describe('payment methods', () => {
+  async function orderWith(paymentMethod) {
+    const dish = await findDish(http, 'Garlic Naan');
+    return http
+      .post('/api/orders')
+      .set(customer.auth)
+      .send({ items: [{ menuItemId: dish.id, qty: 1 }], orderType: 'pickup', phone: '03001234567', paymentMethod });
+  }
+  const kitchenAuth = async () => (await loginAs(http, 'kitchen')).auth;
+
+  it('marks online and card orders as paid when placed, with a demo reference', async () => {
+    for (const method of ['online', 'card']) {
+      const { body } = await orderWith(method);
+      expect(body).toMatchObject({ paymentMethod: method, paymentStatus: 'paid' });
+      expect(body.paymentRef).toMatch(/^DEMO-[0-9A-F]{8}$/);
+    }
+  });
+
+  it('collects cash and card-on-delivery payments when the order is completed', async () => {
+    const auth = await kitchenAuth();
+    for (const method of ['cash', 'card_on_delivery']) {
+      const { body } = await orderWith(method);
+      expect(body).toMatchObject({ paymentMethod: method, paymentStatus: 'unpaid', paymentRef: '' });
+      for (const status of ['preparing', 'ready', 'completed']) {
+        await http.patch(`/api/orders/${body.id}/status`).set(auth).send({ status });
+      }
+      const done = (await http.get('/api/orders/mine').set(customer.auth)).body.find((o) => o.id === body.id);
+      expect(done).toMatchObject({ status: 'completed', paymentStatus: 'paid' });
+    }
+  });
+
+  it('refunds a paid order that is cancelled', async () => {
+    const { body } = await orderWith('card');
+    const cancelled = await http.patch(`/api/orders/${body.id}/cancel`).set(customer.auth);
+    expect(cancelled.body).toMatchObject({ status: 'cancelled', paymentStatus: 'refunded' });
+  });
+
+  it('refuses an unknown payment method', async () => {
+    expect((await orderWith('crypto')).status).toBe(400);
+  });
+
+  it('shows sales by payment method on the dashboard', async () => {
+    const { body } = await http.get('/api/stats/sales').set(admin.auth);
+    expect(body.paymentMethods.map((p) => p.method)).toEqual(['cash', 'card_on_delivery', 'online', 'card']);
+    const card = body.paymentMethods.find((p) => p.method === 'card');
+    expect(card.orders).toBeGreaterThanOrEqual(1); // the cancelled card order is not counted
+  });
+});
