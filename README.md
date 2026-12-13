@@ -65,6 +65,7 @@ To use another browser or address, set `E2E_BROWSER` (e.g. `chrome`) and `E2E_UR
 | [docs/uat/](docs/uat/README.md) | User acceptance testing protocol, consent form, tasks, questionnaire, results template |
 | [docs/code-metrics.md](docs/code-metrics.md) | Code size, complexity, lint and coverage (regenerate with `npm run test:coverage && npm run metrics`) |
 | [docs/AI-USE.md](docs/AI-USE.md) | Record of generative AI use |
+| [docs/SUBMISSION-CHECKLIST.md](docs/SUBMISSION-CHECKLIST.md) | What is done and what is left before submitting |
 
 ## CI/CD
 
