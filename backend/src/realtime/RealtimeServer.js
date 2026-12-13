@@ -15,7 +15,7 @@ export class RealtimeServer {
   #listeners = {
     'order:created': (order) => this.#sendOrder('order:created', order),
     'order:updated': (order) => this.#sendOrder('order:updated', order),
-    'menu:updated': () => this.#send('menu:updated', {}, () => true),
+    'menu:updated': () => this.#send('menu:updated', {}, () => true), // everyone, guests too
     'user:changed': (userId) => this.#disconnectUser(userId),
     'feedback:created': (feedback) => this.#send('feedback:created', feedback, ({ role }) => role === 'admin'),
   };
@@ -35,9 +35,11 @@ export class RealtimeServer {
 
     try {
       const token = new URL(req.url, 'http://localhost').searchParams.get('token');
-      const user = await authenticateToken(token);
+      // No token = a visitor who is not logged in. They only receive public
+      // events (menu changes). A token that is present but invalid is refused.
+      const client = token ? await this.#identify(token) : { userId: null, role: 'guest' };
       if (socket.readyState !== socket.OPEN) return;
-      this.#clients.set(socket, { userId: user.id, role: user.role });
+      this.#clients.set(socket, client);
       // From now on this browser will not miss any events
       socket.send(JSON.stringify({ type: 'connection:ready', payload: {} }));
     } catch (err) {
@@ -45,11 +47,16 @@ export class RealtimeServer {
     }
   }
 
+  async #identify(token) {
+    const user = await authenticateToken(token);
+    return { userId: user.id, role: user.role };
+  }
+
   // Orders hold personal details (address, phone), so only the kitchen, the
   // admins and the customer who placed the order may receive them.
   #sendOrder(type, order) {
     const customerId = String(order.customerId);
-    this.#send(type, order, ({ userId, role }) => role !== 'customer' || userId === customerId);
+    this.#send(type, order, ({ userId, role }) => role === 'staff' || role === 'admin' || userId === customerId);
   }
 
   #send(type, payload, isAllowed) {

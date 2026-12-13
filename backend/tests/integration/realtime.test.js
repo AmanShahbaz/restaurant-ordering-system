@@ -43,6 +43,19 @@ describe('live updates', () => {
     expect(otherWs.messages).toEqual([]);
   });
 
+  it('lets visitors who are not logged in receive menu changes, but no orders', async () => {
+    const guestWs = await connect('');
+    const dish = await findDish(http, 'Beef Biryani');
+    await http
+      .post('/api/orders')
+      .set(customer.auth)
+      .send({ items: [{ menuItemId: dish.id, qty: 1 }], orderType: 'pickup', phone: '03001234567' });
+    await http.put(`/api/menu/${dish.id}`).set(admin.auth).send({ available: false });
+    await guestWs.waitFor('menu:updated');
+    expect(guestWs.messages).toEqual([]); // the order:created message was never sent to the guest
+    await http.put(`/api/menu/${dish.id}`).set(admin.auth).send({ available: true });
+  });
+
   it('closes connections that have a bad token', async () => {
     const client = await openSocket(server.wsUrl, 'forged');
     expect(await client.closed).toBe(4401);

@@ -17,9 +17,10 @@ export function AuthProvider({ children }) {
     }
   });
 
-  // Open the WebSocket while someone is logged in
+  // Open the WebSocket for everyone: logged-in users get their orders, and
+  // visitors get live menu changes. Reconnects with the new token on login.
   useEffect(() => {
-    if (user) connectRealtime(getToken());
+    connectRealtime(getToken());
     return () => disconnectRealtime();
   }, [user]);
 
