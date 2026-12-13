@@ -1,23 +1,23 @@
 # Code metrics
 
-Generated 2026-12-13 19:38 UTC by `scripts/code-metrics.mjs`.
+Generated 2026-12-13 20:01 UTC by `scripts/code-metrics.mjs`.
 
 | Metric | Backend | Frontend |
 |---|---|---|
-| Source files | 37 | 48 |
-| Lines of code (non-blank) | 1111 | 3218 |
-| Test files | 8 | 8 |
-| Lines of test code | 571 | 246 |
+| Source files | 39 | 51 |
+| Lines of code (non-blank) | 1174 | 3366 |
+| Test files | 9 | 9 |
+| Lines of test code | 638 | 270 |
 | ESLint errors | 0 | 0 |
 | ESLint warnings | 0 | 0 |
-| Functions analysed | 268 | 556 |
-| Average cyclomatic complexity | 1.56 | 1.73 |
-| Highest cyclomatic complexity | 9 | 11 |
-| Functions over 10 | 0 | 1 |
-| Statement coverage | 90.0% | 85.6% |
-| Branch coverage | 82.0% | 78.7% |
-| Function coverage | 92.3% | 85.5% |
-| Line coverage | 93.8% | 88.8% |
+| Functions analysed | 291 | 582 |
+| Average cyclomatic complexity | 1.56 | 1.75 |
+| Highest cyclomatic complexity | 9 | 10 |
+| Functions over 10 | 0 | 0 |
+| Statement coverage | 90.5% | 87.0% |
+| Branch coverage | 83.3% | 80.4% |
+| Function coverage | 92.6% | 86.8% |
+| Line coverage | 94.0% | 89.8% |
 
 Frontend coverage is measured on the logic that has unit tests (`src/utils`, `src/models`). The React pages are tested by the Playwright system tests in `e2e/`, which do not produce coverage.
 
@@ -25,13 +25,13 @@ Frontend coverage is measured on the logic that has unit tests (`src/utils`, `sr
 
 | Package | Function | File | Complexity |
 |---|---|---|---|
-| frontend | Function 'Cart' | src/pages/Cart.jsx:11 | 11 |
 | frontend | Function 'resolveRoute' | src/App.jsx:39 | 10 |
 | frontend | Function 'Navbar' | src/components/Navbar.jsx:60 | 10 |
 | frontend | Function 'AdminMenu' | src/pages/AdminMenu.jsx:13 | 10 |
 | frontend | Function 'Menu' | src/pages/Menu.jsx:60 | 10 |
-| backend | Function 'text' | src/utils/validation.js:15 | 9 |
-| backend | Function 'cleanOrderItems' | src/utils/validation.js:100 | 9 |
+| backend | Function 'text' | src/utils/validation.js:16 | 9 |
+| backend | Function 'cleanOrderItems' | src/utils/validation.js:109 | 9 |
+| frontend | Function 'Cart' | src/pages/Cart.jsx:13 | 9 |
 | frontend | Function 'Feedback' | src/pages/Feedback.jsx:9 | 9 |
-| frontend | Function 'MyOrders' | src/pages/MyOrders.jsx:11 | 8 |
-| frontend | Async function 'request' | src/services/httpApi.js:29 | 8 |
+| frontend | Function 'Bill' | src/components/BillModal.jsx:9 | 8 |
+| frontend | Function 'AdminDashboard' | src/pages/AdminDashboard.jsx:21 | 8 |

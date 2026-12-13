@@ -45,7 +45,7 @@ Dish photos are free Unsplash photos (see `frontend/public/images/dishes/CREDITS
 `npm run db:reset` deletes **all** data in the database used by option A and puts the demo data back.
 `npm run db:add-demo-menu` adds any demo categories and dishes an older database is missing (for example Burgers, Pizza and Sandwiches) without deleting anything.
 
-**What's on the site:** customers browse the menu by category (navbar **Categories** menu or the chips above the dishes), click any dish for its details, choose a quantity and add it to the cart. Customers, the kitchen and admins can open and **print the bill** of any order (receipt-sized; only the bill is printed, or saved as PDF). Admins land on the **Sales dashboard** (today's and this month's sales, total orders, best sellers, daily and monthly charts, recent orders and a searchable order history), calculated live from the orders in MongoDB.
+**What's on the site:** customers browse the menu by category (navbar **Categories** menu or the chips above the dishes), click any dish for its details, choose a quantity and add it to the cart. At checkout customers choose a **payment method**: cash or card on delivery/at pickup (marked paid when the order is completed), or online / card payment (a clearly labelled **demo**: no card details are collected and no money is taken; the order is marked paid with a `DEMO-…` reference and refunded if cancelled; see `backend/src/services/paymentService.js` to connect a real provider). Customers, the kitchen and admins can open and **print the bill** of any order (receipt-sized; only the bill is printed, or saved as PDF). Admins land on the **Sales dashboard** (today's and this month's sales, total orders, best sellers, daily and monthly charts, recent orders and a searchable order history), calculated live from the orders in MongoDB.
 
 ## Tests and code quality
 
@@ -120,6 +120,7 @@ Logged-in requests send `Authorization: Bearer <token>`. Errors return `{ "messa
 | POST / PUT / DELETE | /api/categories(/:id) | admin | `{name}` |
 | GET | /api/menu | public | `[{id,name,description,price,categoryId,emoji,available}]` |
 | POST / PUT / DELETE | /api/menu(/:id) | admin | dish fields (PUT may be partial) |
+| (orders) | | | `paymentMethod`: `cash`, `card_on_delivery`, `online` or `card`; each order returns `paymentMethod`, `paymentStatus` (`unpaid`/`paid`/`refunded`) and `paymentRef` |
 | GET | /api/orders/mine | customer | that customer's orders |
 | GET | /api/orders | staff, admin | all orders |
 | POST | /api/orders | customer | `{items:[{menuItemId,qty}],orderType,address,phone,notes}` → order |

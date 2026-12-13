@@ -26,6 +26,7 @@ Dates are from the commit history and the session.
 | 13 Dec 2026 | **Carried out the 30 manual test cases** in `docs/test-plan.md` by controlling Microsoft Edge with Playwright, recorded the observed results and screenshots (`docs/test-evidence/`), and logged defect D1 | Testing (A9) |
 | 14 Dec 2026 | Added the admin **sales dashboard** (statistics API using MongoDB aggregation, charts, order history), the centred responsive navbar with a **Categories** menu, clickable dishes with a **details pop-up** and quantity picker, the Burgers, Pizza and Sandwiches demo categories (free Unsplash photos), and fixed defect D1; wrote their tests | Code generation |
 | 14 Dec 2026 | Added **print the bill** (receipt preview and print-only view) to My orders, the kitchen board and the dashboard's order history, with tests | Code generation |
+| 14 Dec 2026 | Added **payment methods** at checkout (cash, card on delivery, and demo online/card payment with no real money), payment status on orders, kitchen tickets, bills and the dashboard; fixed the phone layout of two-column pages; with tests | Code generation |
 | Throughout | Explained how to run and use the system, and explained errors | Guidance (A8) |
 
 ## What the AI did **not** do

@@ -239,3 +239,29 @@ test('a customer and the kitchen can print the bill, and only the receipt is pri
   await kitchen.locator('.ticket').first().getByRole('button', { name: /Print bill/ }).click();
   await expect(kitchen.locator('#printable-bill')).toContainText('12 Mall Road, Lahore');
 });
+
+test('a customer chooses card payment at checkout and the order shows as paid everywhere', async ({ browser }) => {
+  const customer = await openAs(browser, 'customer', '/menu');
+  await customer.locator('.dish', { hasText: 'Club Sandwich' }).getByRole('button', { name: 'Add' }).click();
+  await customer.goto('/#/cart');
+  await customer.getByLabel('Phone number').fill('03001234567');
+
+  // Four methods; pay-now methods are clearly marked as a demo
+  const options = customer.locator('.payment-option');
+  await expect(options).toHaveText([/Cash at pickup/, /Card at pickup/, /Online payment/, /Card payment/]);
+  await expect(customer.getByRole('radio', { name: /Cash at pickup/ })).toBeChecked();
+  await customer.getByRole('radio', { name: /Card payment/ }).check();
+  await expect(customer.locator('.demo-payment')).toContainText('no money is taken');
+  await customer.getByRole('button', { name: 'Pay Rs 750 & place order' }).click();
+
+  const order = customer.locator('.order').first();
+  await expect(order).toContainText('Card payment');
+  const number = (await order.locator('.order-head strong').innerText()).replace('Order ', ''); // e.g. "#1005"
+  await expect(order.locator('.pay-tag')).toHaveText(/Paid/);
+  await order.getByRole('button', { name: /Print bill/ }).click();
+  await expect(customer.locator('#printable-bill')).toContainText('Card payment – Paid');
+  await expect(customer.locator('#printable-bill')).toContainText(/Payment ref: DEMO-/);
+
+  const kitchen = await openAs(browser, 'kitchen', '/kitchen');
+  await expect(kitchen.locator('.ticket', { hasText: number }).locator('.ticket-pay')).toHaveText('✅ Paid · Card payment');
+});
