@@ -80,6 +80,10 @@ jobs:
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
           for part in backend frontend; do
-            docker build -t "$IMAGE-$part:latest" -t "$IMAGE-$part:$GITHUB_SHA" "./$part"
+            # The label links each image to this repository, which lets the
+            # workflow's token publish it
+            docker build \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              -t "$IMAGE-$part:latest" -t "$IMAGE-$part:$GITHUB_SHA" "./$part"
             docker push --all-tags "$IMAGE-$part"
           done
