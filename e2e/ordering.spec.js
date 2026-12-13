@@ -197,3 +197,45 @@ test('on a phone the navigation folds into a menu button', async ({ browser }) =
   await expect(page.locator('#main-nav')).toBeHidden(); // closes after choosing
   await expect(page.locator('.menu-heading')).toContainText('Desserts');
 });
+
+test('a customer and the kitchen can print the bill, and only the receipt is printed', async ({ browser }) => {
+  const customer = await openAs(browser, 'customer', '/menu');
+  await customer.locator('.dish', { hasText: 'Beef Biryani' }).getByRole('button', { name: 'Add' }).click();
+  await customer.locator('.dish', { hasText: 'Garlic Naan' }).getByRole('button', { name: 'Add' }).click();
+  await customer.goto('/#/cart');
+  await customer.getByRole('radio', { name: /Delivery/ }).check();
+  await customer.getByLabel('Delivery address').fill('12 Mall Road, Lahore');
+  await customer.getByLabel('Phone number').fill('03001234567');
+  await customer.getByRole('button', { name: 'Place order' }).click();
+  await expect(customer.getByRole('heading', { name: 'In progress' })).toBeVisible();
+
+  // Count calls to the browser's print dialog instead of opening it
+  await customer.evaluate(() => {
+    window.printCalls = 0;
+    window.print = () => window.printCalls++;
+  });
+  await customer.locator('.order').first().getByRole('button', { name: /Print bill/ }).click();
+  const bill = customer.locator('#printable-bill');
+  await expect(bill).toContainText('BILL / RECEIPT');
+  await expect(bill).toContainText('Beef Biryani');
+  await expect(bill).toContainText('Rs 1,070'); // subtotal 950 + 120
+  await expect(bill).toContainText('Rs 150'); // delivery fee
+  await expect(bill).toContainText('Rs 1,220'); // total
+  await expect(bill).toContainText('Cash on delivery');
+  await customer.getByRole('button', { name: /Print bill/ }).last().click();
+  expect(await customer.evaluate(() => window.printCalls)).toBe(1);
+
+  // In print view only the bill is shown: no navbar, menu or buttons
+  await customer.emulateMedia({ media: 'print' });
+  await expect(bill).toBeVisible();
+  await expect(customer.locator('.navbar')).toBeHidden();
+  await expect(customer.locator('.bill-actions')).toBeHidden();
+  await customer.emulateMedia({ media: 'screen' });
+  await customer.keyboard.press('Escape');
+  await expect(bill).toBeHidden();
+
+  // The kitchen can print the same order's bill from its ticket
+  const kitchen = await openAs(browser, 'kitchen', '/kitchen');
+  await kitchen.locator('.ticket').first().getByRole('button', { name: /Print bill/ }).click();
+  await expect(kitchen.locator('#printable-bill')).toContainText('12 Mall Road, Lahore');
+});

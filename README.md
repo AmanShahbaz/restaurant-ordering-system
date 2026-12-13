@@ -45,7 +45,7 @@ Dish photos are free Unsplash photos (see `frontend/public/images/dishes/CREDITS
 `npm run db:reset` deletes **all** data in the database used by option A and puts the demo data back.
 `npm run db:add-demo-menu` adds any demo categories and dishes an older database is missing (for example Burgers, Pizza and Sandwiches) without deleting anything.
 
-**What's on the site:** customers browse the menu by category (navbar **Categories** menu or the chips above the dishes), click any dish for its details, choose a quantity and add it to the cart. Admins land on the **Sales dashboard** (today's and this month's sales, total orders, best sellers, daily and monthly charts, recent orders and a searchable order history), calculated live from the orders in MongoDB.
+**What's on the site:** customers browse the menu by category (navbar **Categories** menu or the chips above the dishes), click any dish for its details, choose a quantity and add it to the cart. Customers, the kitchen and admins can open and **print the bill** of any order (receipt-sized; only the bill is printed, or saved as PDF). Admins land on the **Sales dashboard** (today's and this month's sales, total orders, best sellers, daily and monthly charts, recent orders and a searchable order history), calculated live from the orders in MongoDB.
 
 ## Tests and code quality
 
