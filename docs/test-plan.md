@@ -9,7 +9,7 @@ This plan covers every level of testing in the project: what is automated, what 
 | Level | What it checks | Tool | Where | How to run | Count |
 |---|---|---|---|---|---|
 | Unit (backend) | Order rules, input validation and sales-date helpers, with no database | Vitest | `backend/tests/unit/` | `npm run test:unit --prefix backend` | 55 |
-| Unit (frontend) | Cart maths, order status, validation, user roles, menu filtering, chart axes, hash router | Vitest | `frontend/src/**/*.test.js` | `npm test --prefix frontend` | 43 |
+| Unit (frontend) | Cart maths, order status, validation, user roles, menu filtering, chart axes, hash router, payment, bill; plus the frontend web server (with a fake API) | Vitest | `frontend/src/**/*.test.js` | `npm test --prefix frontend` | 48 |
 | Integration | HTTP request → Express → services → real MongoDB (including sales statistics), and WebSockets with several real clients | Vitest + Supertest + ws | `backend/tests/integration/` | `npm run test:integration --prefix backend` | 39 |
 | System (end to end) | The whole running system in real browsers, several users at once | Playwright | `e2e/ordering.spec.js` | Start the system, then `npm run test:e2e` | 13 |
 | Static analysis | Lint errors, complexity, coverage | ESLint + Vitest coverage | `scripts/code-metrics.mjs` | `npm run test:coverage && npm run metrics` | – |

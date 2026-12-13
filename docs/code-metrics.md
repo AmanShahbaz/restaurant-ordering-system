@@ -1,6 +1,6 @@
 # Code metrics
 
-Generated 2026-12-13 20:01 UTC by `scripts/code-metrics.mjs`.
+Generated 2026-12-13 20:19 UTC by `scripts/code-metrics.mjs`.
 
 | Metric | Backend | Frontend |
 |---|---|---|
@@ -10,14 +10,14 @@ Generated 2026-12-13 20:01 UTC by `scripts/code-metrics.mjs`.
 | Lines of test code | 638 | 270 |
 | ESLint errors | 0 | 0 |
 | ESLint warnings | 0 | 0 |
-| Functions analysed | 291 | 582 |
-| Average cyclomatic complexity | 1.56 | 1.75 |
+| Functions analysed | 291 | 614 |
+| Average cyclomatic complexity | 1.56 | 1.73 |
 | Highest cyclomatic complexity | 9 | 10 |
 | Functions over 10 | 0 | 0 |
 | Statement coverage | 90.5% | 87.0% |
-| Branch coverage | 83.3% | 80.4% |
-| Function coverage | 92.6% | 86.8% |
-| Line coverage | 94.0% | 89.8% |
+| Branch coverage | 83.3% | 79.1% |
+| Function coverage | 92.6% | 87.3% |
+| Line coverage | 94.0% | 90.0% |
 
 Frontend coverage is measured on the logic that has unit tests (`src/utils`, `src/models`). The React pages are tested by the Playwright system tests in `e2e/`, which do not produce coverage.
 

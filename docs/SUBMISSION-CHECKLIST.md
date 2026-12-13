@@ -12,7 +12,7 @@ Checked against the assessment brief (pages 3–9). **[x]** = done and verified 
 - [x] At least 1 frontend built with HTML, CSS and JavaScript using **React** (`frontend/`)
 - [x] At least 1 **Node.js** backend server (`backend/`, Express)
 - [x] Database is **MongoDB** (no other database), data passed to the client through a **web-service API** (REST, `/api/...`)
-- [x] No other server or language used (nginx only serves the built React files and passes requests on)
+- [x] No other server or language used: every server is Node.js (frontend web server and API) and the database is MongoDB (nginx was replaced on 14 Dec 2026)
 - [x] **WebSockets** give live communication between clients (orders, menu, feedback; `backend/src/realtime/RealtimeServer.js`)
 - [x] **Interactive** with keyboard and mouse
 - [x] **Distributed**: 3 containers (frontend, api, mongo) with Docker Compose
@@ -25,7 +25,7 @@ Checked against the assessment brief (pages 3–9). **[x]** = done and verified 
 
 - [x] Component architecture: `docs/architecture.md` (8 diagrams)
 - [x] Code repository: https://github.com/AmanShahbaz/restaurant-ordering-system (**public**)
-- [x] Unit tests: 55 backend + 43 frontend, all passing
+- [x] Unit tests: 55 backend + 48 frontend, all passing
 - [x] Integration tests: 39 (real MongoDB and WebSockets), all passing
 - [x] System tests: 13 Playwright browser tests, all passing (also in CI against Docker)
 - [x] Manual test plan with results: `docs/test-plan.md`, 28 of 30 cases done, screenshots in `docs/test-evidence/`

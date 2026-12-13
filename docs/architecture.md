@@ -18,9 +18,9 @@ flowchart LR
     Pages -->|useRealtime hook| RT
   end
 
-  subgraph Web["frontend container (nginx)"]
+  subgraph Web["frontend container (Node.js web server)"]
     Static["Static files<br/>(built React app, dish photos)"]
-    Proxy["Reverse proxy<br/>/api and /ws"]
+    Proxy["Pass-through<br/>/api and /ws"]
   end
 
   subgraph Server["api container (Node.js)"]
@@ -49,8 +49,8 @@ flowchart LR
 
 **How the parts interact**
 
-1. The browser loads the React app from nginx.
-2. Pages call `api.*` methods. `httpApi` sends `fetch` requests with a JSON Web Token in the `Authorization` header to `/api/...`, and nginx passes them on to the Node.js container.
+1. The browser loads the React app from the frontend container's Node.js web server (`frontend/web-server/server.js`, Express).
+2. Pages call `api.*` methods. `httpApi` sends `fetch` requests with a JSON Web Token in the `Authorization` header to `/api/...`, and the web server passes them on to the API container. It also passes the `/ws` WebSocket connection through, and tells the API the visitor's real address (used for login rate limiting).
 3. Express runs the request through middleware (login check, role check), then a service. The service validates the input, reads or writes MongoDB through Mongoose, and **emits an event** such as `order:created`.
 4. `RealtimeServer` listens for those events and pushes JSON messages to the WebSocket clients that may see them. For example, an order goes to kitchen staff, admins and the customer who placed it.
 5. In the browser, `realtime.js` receives the message and the `useRealtime` hook updates whichever pages are open, with no page reload.
@@ -63,15 +63,16 @@ flowchart LR
   U2["Kitchen tablet"] -->|":8080"| FE
   U3["Admin's PC"] -->|":8080"| FE
   subgraph Host["Docker host"]
-    FE["frontend<br/>nginx:alpine<br/>port 80 → 8080"]
+    FE["frontend<br/>node:22-alpine<br/>web server, port 8080"]
     API["api<br/>node:22-alpine<br/>port 4000 (internal)"]
     M[("mongo<br/>mongo:7<br/>port 27017 (internal)<br/>volume mongo-data")]
     FE -->|"/api, /ws"| API --> M
   end
 ```
 
+- All three tiers run JavaScript on Node.js or MongoDB; no other server software is used.
 - Only the frontend container is published, on port 8080. The API and the database can be reached only inside Docker's private network.
-- Health checks start the containers in order: mongo is healthy → api is healthy → frontend starts.
+- Health checks start the containers in order: mongo is healthy → api is healthy → frontend starts (and is health-checked too).
 - Data lives in the `mongo-data` volume, so it survives container restarts and rebuilds.
 - Other computers on the same network open `http://<host IP>:8080`.
 
@@ -321,4 +322,4 @@ sequenceDiagram
 | **Observer / publish–subscribe** | `events.js` (server) and `realtime.js` with `useRealtime` (browser). |
 | **Factory** | `createUser(data)` returns the right `User` subclass. |
 | **MVC** | Mongoose models (Model), Express routes and services (Controller), React pages (View). |
-| **Security by design** | bcrypt password hashes; JWT checked and the user reloaded on every request; prices only from the DB; input type checks against NoSQL injection; Helmet headers; rate limiting; photo uploads checked by their first bytes; only nginx exposed. |
+| **Security by design** | bcrypt password hashes; JWT checked and the user reloaded on every request; prices only from the DB; input type checks against NoSQL injection; Helmet headers; rate limiting; photo uploads checked by their first bytes; only the frontend web server exposed. |

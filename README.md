@@ -1,10 +1,11 @@
 # Spice Route – Restaurant / Takeaway Ordering System
 
-LHPK6019 Full-Stack Development project: a React frontend, a Node.js (Express) API with a WebSocket server, and a MongoDB database.
+LHPK6019 Full-Stack Development project: a React frontend, a Node.js (Express) API with a WebSocket server, and a MongoDB database. Only JavaScript (Node.js) servers and MongoDB are used.
 
 ```
 Browser ──HTTP /api──┐                    ┌── REST API ────┐
-(React)              ├─ nginx / Vite ───► │    Node.js     ├──► MongoDB
+(React)              ├─ Node.js web ────► │    Node.js     ├──► MongoDB
+                     │  server / Vite     │      API       │
 Browser ──WS /ws─────┘                    └── WebSockets ──┘
 ```
 
