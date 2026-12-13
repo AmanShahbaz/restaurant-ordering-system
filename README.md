@@ -56,14 +56,25 @@ Dish photos are free Unsplash photos (see `frontend/public/images/dishes/CREDITS
 Integration tests use their own database (`spice_route_test`). System tests use the running system, so they leave a few test customers and orders behind.
 To use another browser or address, set `E2E_BROWSER` (e.g. `chrome`) and `E2E_URL`.
 
+## Documentation
+
+| File | Contents |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Component, deployment and class diagrams; data model; design practices |
+| [docs/test-plan.md](docs/test-plan.md) | Test levels, traceability and manual test cases |
+| [docs/uat/](docs/uat/README.md) | User acceptance testing protocol, consent form, tasks, questionnaire, results template |
+| [docs/code-metrics.md](docs/code-metrics.md) | Code size, complexity, lint and coverage (regenerate with `npm run test:coverage && npm run metrics`) |
+| [docs/AI-USE.md](docs/AI-USE.md) | Record of generative AI use |
+
 ## CI/CD
 
 `.github/workflows/ci-cd.yml` runs on every push:
 
 1. **backend** – lint, then unit and integration tests against a MongoDB container
-2. **frontend** – lint, unit tests, production build
-3. **system-test** – starts all containers with Docker Compose and runs the browser tests
-4. **publish-images** – only on `main`, and only if everything passed: pushes the Docker images to GitHub Container Registry
+2. **frontend** – lint, unit tests with coverage, production build
+3. **code-metrics** – coverage for both parts and the metrics table, shown on the run's Summary page and downloadable
+4. **system-test** – starts all containers with Docker Compose and runs the browser tests
+5. **publish-images** – only on `main`, and only if everything passed: pushes the Docker images to GitHub Container Registry
 
 ## Folder structure
 
