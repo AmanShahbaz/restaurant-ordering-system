@@ -6,10 +6,12 @@ import { useRealtime } from '../hooks/useRealtime.js';
 import { formatPrice } from '../utils/cart.js';
 import { ORDER_FLOW, STATUS_LABELS, canCancel, isActive, progressPercent } from '../utils/orderStatus.js';
 import StatusBadge from '../components/StatusBadge.jsx';
+import BillModal from '../components/BillModal.jsx';
 
 export default function MyOrders() {
   const { user } = useAuth();
   const notify = useToast();
+  const [billId, setBillId] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -53,6 +55,10 @@ export default function MyOrders() {
     }
   }
 
+  // The bill always shows the latest version of the order
+  const billOrder = orders.find((o) => o.id === billId);
+  const closeBill = useCallback(() => setBillId(null), []);
+
   const active = orders.filter((o) => isActive(o.status));
   const past = orders.filter((o) => !isActive(o.status));
 
@@ -86,11 +92,14 @@ export default function MyOrders() {
             ))}
           </ol>
           <OrderSummary order={o} />
-          {canCancel(o.status) && (
-            <button className="btn btn-ghost btn-sm danger" onClick={() => cancel(o)}>
-              Cancel order
-            </button>
-          )}
+          <div className="order-actions">
+            <BillButton onClick={() => setBillId(o.id)} />
+            {canCancel(o.status) && (
+              <button className="btn btn-ghost btn-sm danger" onClick={() => cancel(o)}>
+                Cancel order
+              </button>
+            )}
+          </div>
         </article>
       ))}
 
@@ -102,9 +111,22 @@ export default function MyOrders() {
             <StatusBadge status={o.status} />
           </header>
           <OrderSummary order={o} />
+          <div className="order-actions">
+            <BillButton onClick={() => setBillId(o.id)} />
+          </div>
         </article>
       ))}
+
+      {billOrder && <BillModal order={billOrder} onClose={closeBill} />}
     </section>
+  );
+}
+
+function BillButton({ onClick }) {
+  return (
+    <button className="btn btn-ghost btn-sm bill-btn" onClick={onClick}>
+      🧾 Print bill
+    </button>
   );
 }
 

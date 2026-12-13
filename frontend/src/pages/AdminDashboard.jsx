@@ -7,6 +7,7 @@ import { STATUS_LABELS } from '../utils/orderStatus.js';
 import { dayLabel, monthLabel } from '../utils/chart.js';
 import BarChart from '../components/BarChart.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import BillModal from '../components/BillModal.jsx';
 
 const PAGE_SIZE = 10;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -158,6 +159,9 @@ function OrderHistory({ orders }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
+  const [billId, setBillId] = useState(null);
+  const closeBill = useCallback(() => setBillId(null), []);
+  const billOrder = orders.find((o) => o.id === billId);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase().replace(/^#/, '');
@@ -203,6 +207,7 @@ function OrderHistory({ orders }) {
               <th>Total</th>
               <th>Date</th>
               <th>Status</th>
+              <th><span className="sr-only">Bill</span></th>
             </tr>
           </thead>
           <tbody>
@@ -214,16 +219,22 @@ function OrderHistory({ orders }) {
                 <td>{formatPrice(o.total)}</td>
                 <td className="small">{dateTime(o.createdAt)}</td>
                 <td><StatusBadge status={o.status} /></td>
+                <td>
+                  <button className="link small bill-btn" onClick={() => setBillId(o.id)} aria-label={`Print bill for order #${o.number}`}>
+                    🧾 Bill
+                  </button>
+                </td>
               </tr>
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={6} className="muted">No orders match.</td>
+                <td colSpan={7} className="muted">No orders match.</td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      {billOrder && <BillModal order={billOrder} onClose={closeBill} />}
       {pages > 1 && (
         <div className="pager">
           <button className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Newer</button>

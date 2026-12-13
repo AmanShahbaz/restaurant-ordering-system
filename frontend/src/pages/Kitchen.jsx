@@ -3,6 +3,7 @@ import { api } from '../services/api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useRealtime } from '../hooks/useRealtime.js';
 import { canCancel, nextStatus, STATUS_LABELS } from '../utils/orderStatus.js';
+import BillModal from '../components/BillModal.jsx';
 
 // Kitchen display board: one column per status. New orders appear live.
 const COLUMNS = ['placed', 'preparing', 'ready'];
@@ -13,6 +14,8 @@ export default function Kitchen() {
   const [orders, setOrders] = useState([]);
   const [fresh, setFresh] = useState(new Set());
   const [error, setError] = useState('');
+  const [billId, setBillId] = useState(null);
+  const closeBill = useCallback(() => setBillId(null), []);
 
   const load = useCallback(async () => {
     try {
@@ -100,17 +103,23 @@ export default function Kitchen() {
                   <button className="btn btn-block btn-sm" onClick={() => changeStatus(o, nextStatus(o.status))}>
                     {ACTION_LABELS[status]}
                   </button>
-                  {canCancel(o.status) && (
-                    <button className="link danger small" onClick={() => reject(o)}>
-                      Reject order
+                  <div className="ticket-links">
+                    <button className="link small" onClick={() => setBillId(o.id)}>
+                      🧾 Print bill
                     </button>
-                  )}
+                    {canCancel(o.status) && (
+                      <button className="link danger small" onClick={() => reject(o)}>
+                        Reject order
+                      </button>
+                    )}
+                  </div>
                 </article>
               ))}
             </div>
           );
         })}
       </div>
+      {billId && orders.some((o) => o.id === billId) && <BillModal order={orders.find((o) => o.id === billId)} onClose={closeBill} />}
     </section>
   );
 }

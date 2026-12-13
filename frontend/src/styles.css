@@ -368,3 +368,41 @@ body.modal-open { overflow: hidden; }
   .stat-grid { grid-template-columns: 1fr; }
   .history-filters { flex-direction: column; }
 }
+
+/* ---------- Bill / receipt ---------- */
+.bill-btn { white-space: nowrap; }
+.bill-modal { width: min(400px, 100%); padding: 1.25rem; }
+.bill { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; color: #111; background: #fff; }
+.bill-head { text-align: center; line-height: 1.5; padding-bottom: 0.6rem; border-bottom: 1px dashed #999; }
+.bill-brand { font-family: system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; }
+.bill-title { text-align: center; font-weight: 700; letter-spacing: 0.15em; margin: 0.7rem 0; }
+.bill-meta, .bill-totals { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; margin: 0 0 0.7rem; }
+.bill-meta dt, .bill-totals dt { color: #555; }
+.bill-meta dd, .bill-totals dd { margin: 0; text-align: right; }
+.bill-items { width: 100%; border-collapse: collapse; margin-bottom: 0.6rem; border-top: 1px dashed #999; border-bottom: 1px dashed #999; }
+.bill-items th { text-align: left; font-size: 0.75rem; padding: 0.35rem 0.15rem; border-bottom: 1px solid #ddd; }
+.bill-items td { padding: 0.3rem 0.15rem; vertical-align: top; }
+.bill-items th:nth-child(n + 2), .bill-items td:nth-child(n + 2) { text-align: right; white-space: nowrap; }
+.bill-totals { column-gap: 0; }
+.bill-totals dd { padding-left: 0.75rem; }
+.bill-totals .bill-grand { font-weight: 700; font-size: 1.05rem; color: #111; border-top: 1px solid #111; padding-top: 0.3rem; margin-top: 0.2rem; }
+.bill-pay { text-align: center; font-weight: 700; margin: 0.5rem 0; }
+.bill-notes { font-style: italic; margin: 0.3rem 0; }
+.bill-foot { text-align: center; border-top: 1px dashed #999; padding-top: 0.6rem; margin-top: 0.6rem; line-height: 1.5; font-size: 0.78rem; }
+.bill-actions { display: flex; gap: 0.6rem; justify-content: center; margin-top: 1rem; }
+
+/* ---------- Printing ----------
+   While a bill is open, print only the bill, sized like a till receipt
+   (80 mm wide). Every other page prints normally. */
+@media print {
+  @page { margin: 8mm; }
+  :root:has(body.printing-bill), body.printing-bill { background: #fff !important; }
+  body.printing-bill > *:not(.bill-portal) { display: none !important; }
+  body.printing-bill .bill-portal { position: static; display: block; background: none; padding: 0; animation: none; }
+  body.printing-bill .bill-modal { position: static; width: 80mm; max-height: none; overflow: visible; box-shadow: none; padding: 0; border-radius: 0; }
+  body.printing-bill #printable-bill { font-size: 10pt; }
+  .no-print { display: none !important; }
+}
+.order-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.ticket-links { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.4rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
