@@ -1,5 +1,5 @@
 // Minimal hash-based router: URLs look like http://localhost:5173/#/menu
-// Hash routing works on any static web server (including nginx in Docker)
+// Hash routing works on any static web server
 // without extra configuration.
 // A query string is allowed after the path, e.g. #/menu?category=abc
 import { useEffect, useState } from 'react';

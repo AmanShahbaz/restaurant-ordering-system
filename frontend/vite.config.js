@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    // Same job as nginx in Docker: pass API calls and WebSockets to Node.js
+    // Same job as web-server/server.js in Docker: pass API calls and WebSockets to the API
     proxy: {
       '/api': BACKEND,
       '/ws': { target: BACKEND, ws: true },
@@ -15,9 +15,9 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.js'],
+    include: ['src/**/*.test.js', 'web-server/**/*.test.js'],
     coverage: {
-      include: ['src/utils/**/*.js', 'src/models/**/*.js'],
+      include: ['src/utils/**/*.js', 'src/models/**/*.js', 'web-server/server.js'],
       exclude: ['**/*.test.js'],
       reporter: ['text', 'json-summary', 'html'],
     },

@@ -15,7 +15,7 @@ import { notFound, errorHandler } from './middleware/errors.js';
 
 export function createApp() {
   const app = express();
-  // nginx sits in front of the API in Docker and passes on the visitor's IP
+  // The frontend web server sits in front of the API in Docker and passes on the visitor's IP
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(express.json({ limit: '50kb' }));

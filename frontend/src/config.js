@@ -1,6 +1,6 @@
 // Central configuration read from Vite environment variables.
 // By default the API and WebSocket are on the same address as the website
-// (the Vite dev server and nginx both pass those requests to Node.js).
+// (the Vite dev server and the web server in web-server/ pass them to the API).
 // VITE_USE_MOCK=true runs the frontend alone with fake data in the browser.
 const env = import.meta.env || {};
 
