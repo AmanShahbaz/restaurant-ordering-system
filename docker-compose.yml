@@ -1,0 +1,46 @@
+# Runs the system as three separate containers:
+#   browser -> frontend (nginx) -> api (Node.js) -> mongo
+# Only the frontend is reachable from outside. Other computers on the same
+# network can open http://<this-computer's-IP>:8080
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_SHOW_DEMO: "true"   # demo login buttons; remove for a real restaurant
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment:
+      MONGO_URL: mongodb://mongo:27017/spice_route
+      # For a real deployment put JWT_SECRET=<long random text> in a .env file
+      JWT_SECRET: ${JWT_SECRET:-demo-only-secret-change-me}
+      SEED_DEMO: "true"          # demo accounts; set to "false" for a real restaurant
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

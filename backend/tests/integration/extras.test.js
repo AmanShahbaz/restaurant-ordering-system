@@ -1,0 +1,93 @@
+// Integration tests for feedback, dish photos and the free delivery rule
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { findDish, loginAs, openSocket, startTestServer } from '../helpers.js';
+
+let server, http, admin, customer;
+
+beforeAll(async () => {
+  server = await startTestServer();
+  http = server.http;
+  admin = await loginAs(http, 'admin');
+  customer = await loginAs(http, 'customer');
+});
+afterAll(() => server?.stop());
+
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64'
+);
+
+describe('feedback', () => {
+  const feedback = { name: 'Sara', email: 'sara@example.com', rating: 5, message: 'Lovely biryani!' };
+
+  it('lets anyone send feedback and tells admins straight away', async () => {
+    const adminWs = await openSocket(server.wsUrl, admin.token);
+    await adminWs.waitFor('connection:ready');
+    const res = await http.post('/api/feedback').send(feedback);
+    expect(res.status).toBe(201);
+    expect(await adminWs.waitFor('feedback:created')).toMatchObject({ name: 'Sara', rating: 5 });
+  });
+
+  it('rejects a rating outside 1 to 5 and a missing message', async () => {
+    expect((await http.post('/api/feedback').send({ ...feedback, rating: 6 })).status).toBe(400);
+    expect((await http.post('/api/feedback').send({ ...feedback, message: '' })).status).toBe(400);
+  });
+
+  it('lets only admins read and delete feedback', async () => {
+    expect((await http.get('/api/feedback').set(customer.auth)).status).toBe(403);
+    const list = (await http.get('/api/feedback').set(admin.auth)).body;
+    expect(list[0].message).toBe('Lovely biryani!');
+    expect((await http.delete(`/api/feedback/${list[0].id}`).set(admin.auth)).status).toBe(204);
+    expect((await http.get('/api/feedback').set(admin.auth)).body).toHaveLength(0);
+  });
+});
+
+describe('dish photos', () => {
+  it('uploads a photo, serves it, and deletes it when the dish stops using it', async () => {
+    const upload = await http.post('/api/images').set(admin.auth).set('Content-Type', 'image/png').send(PNG);
+    expect(upload.status).toBe(201);
+    const { url } = upload.body;
+
+    const image = await http.get(url);
+    expect(image.headers['content-type']).toBe('image/png');
+    expect(Buffer.compare(image.body, PNG)).toBe(0);
+
+    const dish = await findDish(http, 'Garlic Naan');
+    expect((await http.put(`/api/menu/${dish.id}`).set(admin.auth).send({ imageUrl: url })).body.imageUrl).toBe(url);
+    await http.put(`/api/menu/${dish.id}`).set(admin.auth).send({ imageUrl: '' });
+    expect((await http.get(url)).status).toBe(404);
+  });
+
+  it('refuses files that are not really images, and non-admins', async () => {
+    const fake = Buffer.from('<script>alert(1)</script>');
+    expect((await http.post('/api/images').set(admin.auth).set('Content-Type', 'image/png').send(fake)).status).toBe(400);
+    expect((await http.post('/api/images').set(customer.auth).set('Content-Type', 'image/png').send(PNG)).status).toBe(403);
+  });
+
+  it('only accepts photo addresses from this site', async () => {
+    const dish = await findDish(http, 'Garlic Naan');
+    const res = await http.put(`/api/menu/${dish.id}`).set(admin.auth).send({ imageUrl: 'https://evil.example/x.jpg' });
+    expect(res.status).toBe(400);
+  });
+
+  it('gives the demo dishes their photos', async () => {
+    expect((await findDish(http, 'Beef Biryani')).imageUrl).toBe('/images/dishes/beef-biryani.jpg');
+  });
+});
+
+describe('free delivery', () => {
+  async function deliveryOrder(qty) {
+    const dish = await findDish(http, 'Chicken Karahi (Half)'); // Rs 1,450
+    return (
+      await http
+        .post('/api/orders')
+        .set(customer.auth)
+        .send({ items: [{ menuItemId: dish.id, qty }], orderType: 'delivery', address: '12 Mall Road', phone: '03001234567' })
+    ).body;
+  }
+
+  it('charges the delivery fee below Rs 3,000 and nothing from Rs 3,000', async () => {
+    expect(await deliveryOrder(2)).toMatchObject({ subtotal: 2900, deliveryFee: 150, total: 3050 });
+    expect(await deliveryOrder(3)).toMatchObject({ subtotal: 4350, deliveryFee: 0, total: 4350 });
+  });
+});
