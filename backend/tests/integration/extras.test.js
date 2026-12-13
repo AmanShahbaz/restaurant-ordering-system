@@ -91,3 +91,20 @@ describe('free delivery', () => {
     expect(await deliveryOrder(3)).toMatchObject({ subtotal: 4350, deliveryFee: 0, total: 4350 });
   });
 });
+
+describe('demo menu', () => {
+  it('has the Burgers, Pizza and Sandwiches categories with photos', async () => {
+    const names = (await http.get('/api/categories')).body.map((c) => c.name);
+    expect(names).toEqual(expect.arrayContaining(['Burgers', 'Pizza', 'Sandwiches']));
+    expect((await findDish(http, 'Zinger Burger')).imageUrl).toBe('/images/dishes/zinger-burger.jpg');
+  });
+
+  it('adds only the demo dishes an older database is missing', async () => {
+    const { addMissingDemoMenu } = await import('../../src/seed.js');
+    expect(await addMissingDemoMenu()).toEqual({ categories: 0, dishes: 0 });
+    const club = await findDish(http, 'Club Sandwich');
+    await http.delete(`/api/menu/${club.id}`).set(admin.auth);
+    expect(await addMissingDemoMenu()).toEqual({ categories: 0, dishes: 1 });
+    expect(await findDish(http, 'Club Sandwich')).toBeTruthy();
+  });
+});

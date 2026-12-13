@@ -16,5 +16,11 @@ They are example pictures, not photos of the restaurant's own food.
 | kheer.jpg | https://unsplash.com/photos/9Gm-wNAaWzg |
 | mint-margarita.jpg | https://unsplash.com/photos/gtDYwUIr9Vg |
 | doodh-patti-chai.jpg | https://unsplash.com/photos/DPBWHb2X81w |
+| zinger-burger.jpg | https://unsplash.com/photos/VGXrtdLveYo |
+| smash-burger.jpg | https://unsplash.com/photos/pu6b4yIlQF4 |
+| chicken-tikka-pizza.jpg | https://unsplash.com/photos/sejqj6Eaqe8 |
+| margherita-pizza.jpg | https://unsplash.com/photos/cC0_UO1Obg4 |
+| club-sandwich.jpg | https://unsplash.com/photos/oBWEb-lAI60 |
+| grilled-chicken-sandwich.jpg | https://unsplash.com/photos/ZB8NK8cB4EE |
 
 Icons: Instagram and WhatsApp logos from [Simple Icons](https://simpleicons.org) (CC0).

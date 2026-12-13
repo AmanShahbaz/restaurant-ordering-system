@@ -10,7 +10,8 @@
     "test:e2e": "playwright test",
     "db:reset": "npm run db:reset --prefix backend",
     "test:coverage": "npm run test:coverage --prefix backend && npm run test:coverage --prefix frontend",
-    "metrics": "node scripts/code-metrics.mjs docs/code-metrics.md"
+    "metrics": "node scripts/code-metrics.mjs docs/code-metrics.md",
+    "db:add-demo-menu": "npm run db:add-demo-menu --prefix backend"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
