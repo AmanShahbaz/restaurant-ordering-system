@@ -22,12 +22,15 @@ Dates are from the commit history and the session.
 | 13 Dec 2026 | Installed WSL, Git and GitHub CLI on the student's PC (with their approval), ran Docker, created the GitHub repository and pushed the code | Technical setup |
 | 13 Dec 2026 | Added coverage and the code-metrics report (`scripts/code-metrics.mjs`), and refactored `httpApi.request` | Code generation (A9 testing support) |
 | 13 Dec 2026 | Wrote `docs/architecture.md` (diagrams and design practices), `docs/test-plan.md` and the UAT kit in `docs/uat/` | Documentation and architecture (A2, A3, A9) |
+| 13 Dec 2026 | Built a Word **report framework** (headings, word budgets, evidence: screenshots, diagrams, code excerpts, metrics). The paragraphs were left for the student to write | Structure (A2) |
+| 13 Dec 2026 | **Carried out the 30 manual test cases** in `docs/test-plan.md` by controlling Microsoft Edge with Playwright, recorded the observed results and screenshots (`docs/test-evidence/`), and logged defect D1 | Testing (A9) |
 | Throughout | Explained how to run and use the system, and explained errors | Guidance (A8) |
 
 ## What the AI did **not** do
 
-- It did not write the report or record the video.
-- It did not run user acceptance testing or produce any test results for `docs/uat/results.md` or the manual columns of `docs/test-plan.md`. Those must come from real sessions.
+- It did not write the report's paragraphs or record the video.
+- It did not run user acceptance testing or produce any results for `docs/uat/results.md`. Those must come from real sessions with real people.
+- It did not test from a second computer or phone (manual cases M25–M26).
 - It did not sign in to GitHub; the student approved the sign-in.
 
 ## To complete (student)
