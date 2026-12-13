@@ -47,6 +47,10 @@ export function salesStatsFrom(allOrders, now) {
     daily,
     monthly,
     topItems: [...items.values()].sort((a, b) => b.quantity - a.quantity || b.revenue - a.revenue).slice(0, 5),
+    paymentMethods: ['cash', 'card_on_delivery', 'online', 'card'].map((method) => {
+      const matching = paid.filter((o) => (o.paymentMethod || 'cash') === method);
+      return { method, revenue: matching.reduce((s, o) => s + o.total, 0), orders: matching.length };
+    }),
     recentOrders: [...allOrders].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5),
   };
 }

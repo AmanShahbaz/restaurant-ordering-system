@@ -4,6 +4,8 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useRealtime } from '../hooks/useRealtime.js';
 import { canCancel, nextStatus, STATUS_LABELS } from '../utils/orderStatus.js';
 import BillModal from '../components/BillModal.jsx';
+import { formatPrice } from '../utils/cart.js';
+import { paymentMethodLabel } from '../utils/payment.js';
 
 // Kitchen display board: one column per status. New orders appear live.
 const COLUMNS = ['placed', 'preparing', 'ready'];
@@ -100,6 +102,11 @@ export default function Kitchen() {
                     ))}
                   </ul>
                   {o.notes && <p className="note">📝 {o.notes}</p>}
+                  <p className={`ticket-pay ${o.paymentStatus === 'paid' ? 'paid' : 'unpaid'}`}>
+                    {o.paymentStatus === 'paid'
+                      ? `✅ Paid · ${paymentMethodLabel(o)}`
+                      : `💵 Collect ${formatPrice(o.total)} · ${paymentMethodLabel(o)}`}
+                  </p>
                   <button className="btn btn-block btn-sm" onClick={() => changeStatus(o, nextStatus(o.status))}>
                     {ACTION_LABELS[status]}
                   </button>

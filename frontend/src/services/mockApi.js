@@ -7,6 +7,11 @@ import { publishLocal } from './realtime.js';
 import { isValidTransition } from '../utils/orderStatus.js';
 import { deliveryFee } from '../utils/cart.js';
 import { salesStatsFrom } from './mockStats.js';
+import { isPrepaid } from '../utils/payment.js';
+
+// Same rule as the server: collected on completion, refunded if a paid order is cancelled
+const paymentAfter = (payment, status) =>
+  status === 'completed' && payment === 'unpaid' ? 'paid' : status === 'cancelled' && payment === 'paid' ? 'refunded' : payment;
 
 const delay = (ms = 200) => new Promise((r) => setTimeout(r, ms));
 const publicUser = ({ password: _password, ...rest }) => rest;
@@ -150,7 +155,7 @@ export const mockApi = {
     return salesStatsFrom(db.orders, new Date());
   },
 
-  async createOrder({ items, orderType, address, phone, notes }) {
+  async createOrder({ items, orderType, address, phone, notes, paymentMethod }) {
     await delay();
     const db = loadDb();
     const user = requireRole(db, 'customer');
@@ -179,6 +184,9 @@ export const mockApi = {
       deliveryFee: fee,
       total: sub + fee,
       status: 'placed',
+      paymentMethod: paymentMethod || 'cash',
+      paymentStatus: isPrepaid(paymentMethod) ? 'paid' : 'unpaid',
+      paymentRef: isPrepaid(paymentMethod) ? `DEMO-${newId('').toUpperCase()}` : '',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -197,6 +205,7 @@ export const mockApi = {
     if (!isValidTransition(order.status, status)) {
       throw new Error(`Cannot change order from ${order.status} to ${status}`);
     }
+    order.paymentStatus = paymentAfter(order.paymentStatus || 'unpaid', status);
     order.status = status;
     order.updatedAt = new Date().toISOString();
     saveDb(db);
@@ -212,6 +221,7 @@ export const mockApi = {
     if (!order) throw new Error('Order not found');
     if (user.role === 'customer' && order.customerId !== user.id) throw new Error('Not your order');
     if (!isValidTransition(order.status, 'cancelled')) throw new Error('This order can no longer be cancelled');
+    order.paymentStatus = paymentAfter(order.paymentStatus || 'unpaid', 'cancelled');
     order.status = 'cancelled';
     order.updatedAt = new Date().toISOString();
     saveDb(db);

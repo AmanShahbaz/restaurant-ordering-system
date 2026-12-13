@@ -7,12 +7,14 @@ import { navigate } from '../hooks/useHashRoute.js';
 import { formatPrice, subtotal, deliveryFee, orderTotal, syncWithMenu, amountToFreeDelivery } from '../utils/cart.js';
 import { validateCheckout, hasErrors } from '../utils/validation.js';
 import FormField from '../components/FormField.jsx';
+import PaymentChoice from '../components/PaymentChoice.jsx';
+import { isPrepaid } from '../utils/payment.js';
 
 export default function Cart() {
   const { items: savedItems, setQty, remove, clear } = useCart();
   const [menu, setMenu] = useState(null);
   const notify = useToast();
-  const [form, setForm] = useState({ orderType: 'pickup', address: '', phone: '', notes: '' });
+  const [form, setForm] = useState({ orderType: 'pickup', address: '', phone: '', notes: '', paymentMethod: 'cash' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
 
@@ -47,7 +49,7 @@ export default function Cart() {
         items: items.map(({ menuItemId, qty }) => ({ menuItemId, qty })),
       });
       clear();
-      notify(`Order #${order.number} placed!`, 'success');
+      notify(placedMessage(order), 'success');
       navigate('/orders');
     } catch (err) {
       setErrors({ form: err.message });
@@ -137,12 +139,29 @@ export default function Cart() {
           ) : (
             <p className="free-hint done">🎉 You get free delivery!</p>
           ))}
-        <p className="muted small">Payment on {form.orderType === 'pickup' ? 'collection' : 'delivery'}.</p>
+        <PaymentChoice
+          value={form.paymentMethod}
+          orderType={form.orderType}
+          total={orderTotal(items, form.orderType)}
+          error={errors.paymentMethod}
+          onChange={(paymentMethod) => setForm({ ...form, paymentMethod })}
+        />
         {hasUnavailable && <p className="error small">Remove the sold out dishes to continue.</p>}
         <button className="btn btn-block" disabled={busy || hasUnavailable}>
-          {busy ? 'Placing order…' : 'Place order'}
+          {submitLabel(busy, form.paymentMethod, orderTotal(items, form.orderType))}
         </button>
       </form>
     </section>
   );
+}
+
+function submitLabel(busy, paymentMethod, total) {
+  if (busy) return isPrepaid(paymentMethod) ? 'Processing payment…' : 'Placing order…';
+  return isPrepaid(paymentMethod) ? `Pay ${formatPrice(total)} & place order` : 'Place order';
+}
+
+function placedMessage(order) {
+  return order.paymentStatus === 'paid'
+    ? `Order #${order.number} placed and paid (${order.paymentRef})`
+    : `Order #${order.number} placed!`;
 }

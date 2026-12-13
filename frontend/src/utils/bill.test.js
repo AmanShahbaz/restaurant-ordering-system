@@ -27,8 +27,9 @@ describe('bill', () => {
   });
 
   it('says how the bill is paid', () => {
-    expect(paymentNote(order)).toBe('Cash on delivery');
-    expect(paymentNote({ ...order, orderType: 'pickup' })).toBe('Pay on collection');
+    expect(paymentNote(order)).toBe('Cash on delivery – To pay on delivery');
+    expect(paymentNote({ ...order, orderType: 'pickup', paymentMethod: 'card_on_delivery' })).toBe('Card at pickup – To pay at pickup');
+    expect(paymentNote({ ...order, paymentMethod: 'card', paymentStatus: 'paid' })).toBe('Card payment – Paid');
   });
 
   it('gives a padded bill number', () => {

@@ -1,13 +1,14 @@
 // Pure helpers for the printed bill (no React, easy to unit test).
+import { paymentMethodLabel, paymentStatusLabel } from './payment.js';
 
 // One row per dish, with its line total
 export function billLines(order) {
   return order.items.map((i) => ({ name: i.name, qty: i.qty, price: i.price, total: i.price * i.qty }));
 }
 
-// How the customer pays (the system takes payment in person)
+// How the bill is paid, e.g. "Card payment – Paid" or "Cash on delivery – To pay on delivery"
 export function paymentNote(order) {
-  return order.orderType === 'delivery' ? 'Cash on delivery' : 'Pay on collection';
+  return `${paymentMethodLabel(order)} – ${paymentStatusLabel(order)}`;
 }
 
 // "Free" for a delivery that qualified for free delivery

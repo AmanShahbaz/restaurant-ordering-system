@@ -79,6 +79,7 @@ export function Bill({ order }) {
       </dl>
 
       <p className="bill-pay">{paymentNote(order)}</p>
+      {order.paymentRef && <p className="bill-ref">Payment ref: {order.paymentRef}</p>}
       {order.notes && <p className="bill-notes">Note: {order.notes}</p>}
       <footer className="bill-foot">
         Thank you for ordering from {RESTAURANT_NAME}!

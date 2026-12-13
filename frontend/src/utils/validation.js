@@ -1,3 +1,5 @@
+import { validatePaymentMethod } from './payment.js';
+
 // Form validation. Each function returns an object of field -> message.
 // An empty object means the input is valid.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,8 +45,10 @@ export function validateCategory({ name }) {
   return errors;
 }
 
-export function validateCheckout({ orderType, address, phone }) {
+export function validateCheckout({ orderType, address, phone, paymentMethod }) {
   const errors = {};
+  const paymentProblem = validatePaymentMethod(paymentMethod);
+  if (paymentProblem) errors.paymentMethod = paymentProblem;
   if (!['pickup', 'delivery'].includes(orderType)) errors.orderType = 'Choose pickup or delivery';
   if (!PHONE_RE.test(String(phone || '').trim())) errors.phone = 'Enter a valid phone number';
   if (orderType === 'delivery' && (!address || address.trim().length < 5)) {

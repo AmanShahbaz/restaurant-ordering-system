@@ -8,6 +8,8 @@ import { dayLabel, monthLabel } from '../utils/chart.js';
 import BarChart from '../components/BarChart.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import BillModal from '../components/BillModal.jsx';
+import PaymentTag from '../components/PaymentTag.jsx';
+import { paymentMethodLabel } from '../utils/payment.js';
 
 const PAGE_SIZE = 10;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -92,6 +94,10 @@ export default function AdminDashboard() {
 
       <div className="dash-row">
         <TopItems items={stats.topItems} />
+        <PaymentMethods rows={stats.paymentMethods || []} />
+      </div>
+
+      <div className="dash-row single">
         <div className="card">
           <h2>Recent orders</h2>
           {stats.recentOrders.length === 0 && <p className="muted">No orders yet.</p>}
@@ -123,6 +129,31 @@ function StatTile({ label, value, note }) {
       <span className="stat-label">{label}</span>
       <strong className="stat-value">{value}</strong>
       <span className="muted small">{note}</span>
+    </div>
+  );
+}
+
+function PaymentMethods({ rows }) {
+  const max = Math.max(1, ...rows.map((r) => r.revenue));
+  return (
+    <div className="card">
+      <h2>Sales by payment method</h2>
+      <p className="muted small">Revenue and orders, all time (cancelled orders excluded)</p>
+      <ul className="bar-list">
+        {rows.map((r) => (
+          <li key={r.method}>
+            <div className="top-item-head">
+              <span>{paymentMethodLabel({ paymentMethod: r.method, orderType: 'delivery' })}</span>
+              <span className="muted small">
+                <strong className="top-qty">{formatPrice(r.revenue)}</strong> · {plural(r.orders, 'order')}
+              </span>
+            </div>
+            <div className="hbar-track" aria-hidden="true">
+              <div className="hbar" style={{ width: `${(r.revenue / max) * 100}%`, minWidth: r.revenue ? 6 : 0 }} />
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -206,6 +237,7 @@ function OrderHistory({ orders }) {
               <th>Items</th>
               <th>Total</th>
               <th>Date</th>
+              <th>Payment</th>
               <th>Status</th>
               <th><span className="sr-only">Bill</span></th>
             </tr>
@@ -218,6 +250,7 @@ function OrderHistory({ orders }) {
                 <td className="small">{itemsText(o)}</td>
                 <td>{formatPrice(o.total)}</td>
                 <td className="small">{dateTime(o.createdAt)}</td>
+                <td><PaymentTag order={o} /></td>
                 <td><StatusBadge status={o.status} /></td>
                 <td>
                   <button className="link small bill-btn" onClick={() => setBillId(o.id)} aria-label={`Print bill for order #${o.number}`}>
@@ -228,7 +261,7 @@ function OrderHistory({ orders }) {
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={7} className="muted">No orders match.</td>
+                <td colSpan={8} className="muted">No orders match.</td>
               </tr>
             )}
           </tbody>

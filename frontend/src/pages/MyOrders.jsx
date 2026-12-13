@@ -7,6 +7,7 @@ import { formatPrice } from '../utils/cart.js';
 import { ORDER_FLOW, STATUS_LABELS, canCancel, isActive, progressPercent } from '../utils/orderStatus.js';
 import StatusBadge from '../components/StatusBadge.jsx';
 import BillModal from '../components/BillModal.jsx';
+import PaymentTag from '../components/PaymentTag.jsx';
 
 export default function MyOrders() {
   const { user } = useAuth();
@@ -144,6 +145,7 @@ function OrderSummary({ order }) {
         {order.orderType === 'delivery' ? `Delivery to ${order.address}` : 'Pickup'} ·{' '}
         {new Date(order.createdAt).toLocaleString()} · <strong>{formatPrice(order.total)}</strong>
       </p>
+      <PaymentTag order={order} />
     </div>
   );
 }

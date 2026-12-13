@@ -24,8 +24,9 @@ describe('validation', () => {
   });
 
   it('needs an address for delivery but not for pickup', () => {
-    expect(validateCheckout({ orderType: 'delivery', address: '', phone: '03001234567' })).toHaveProperty('address');
-    expect(validateCheckout({ orderType: 'pickup', address: '', phone: '03001234567' })).toEqual({});
+    expect(validateCheckout({ orderType: 'delivery', address: '', phone: '03001234567', paymentMethod: 'cash' })).toHaveProperty('address');
+    expect(validateCheckout({ orderType: 'pickup', address: '', phone: '03001234567', paymentMethod: 'cash' })).toEqual({});
+    expect(validateCheckout({ orderType: 'pickup', address: '', phone: '03001234567' })).toHaveProperty('paymentMethod');
   });
 });
 
