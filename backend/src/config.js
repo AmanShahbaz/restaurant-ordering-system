@@ -12,5 +12,7 @@ export const config = {
   mongoUrl: env.MONGO_URL || 'mongodb://127.0.0.1:27017/spice_route',
   jwtSecret: env.JWT_SECRET || 'development-only-secret',
   jwtExpiresIn: '8h',
+  // Sales are grouped by this time zone's calendar days (IANA name)
+  timezone: env.TIMEZONE || 'Asia/Karachi',
   seedDemo: env.SEED_DEMO ? env.SEED_DEMO === 'true' : !isProduction,
 };

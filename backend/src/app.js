@@ -10,6 +10,7 @@ import { orderRoutes } from './routes/orders.js';
 import { userRoutes } from './routes/users.js';
 import { imageRoutes } from './routes/images.js';
 import { feedbackRoutes } from './routes/feedback.js';
+import { statsRoutes } from './routes/stats.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 export function createApp() {
@@ -31,6 +32,7 @@ export function createApp() {
   app.use('/api/users', userRoutes());
   app.use('/api/images', imageRoutes());
   app.use('/api/feedback', feedbackRoutes());
+  app.use('/api/stats', statsRoutes());
 
   app.use(notFound);
   app.use(errorHandler);
