@@ -16,5 +16,10 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.js'],
+    coverage: {
+      include: ['src/utils/**/*.js', 'src/models/**/*.js'],
+      exclude: ['**/*.test.js'],
+      reporter: ['text', 'json-summary', 'html'],
+    },
   },
 });

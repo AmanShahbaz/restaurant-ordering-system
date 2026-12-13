@@ -8,7 +8,9 @@
     "lint": "npm run lint --prefix backend && npm run lint --prefix frontend",
     "test": "npm test --prefix backend && npm test --prefix frontend",
     "test:e2e": "playwright test",
-    "db:reset": "npm run db:reset --prefix backend"
+    "db:reset": "npm run db:reset --prefix backend",
+    "test:coverage": "npm run test:coverage --prefix backend && npm run test:coverage --prefix frontend",
+    "metrics": "node scripts/code-metrics.mjs docs/code-metrics.md"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

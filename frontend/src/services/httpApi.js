@@ -2,24 +2,34 @@
 import { API_URL } from '../config.js';
 import { announceSessionExpired, getToken } from './session.js';
 
-// body is sent as JSON; file (a photo) is sent as it is
-async function request(path, { method = 'GET', body, file } = {}) {
-  const headers = { 'Content-Type': file ? file.type : 'application/json' };
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
+// Split into small steps to keep each function simple (the code metrics
+// report flagged the original single function as too complex).
 
-  let res;
+// body is sent as JSON; file (a photo) is sent as it is
+function buildOptions(method, body, file, token) {
+  const headers = { 'Content-Type': file ? file.type : 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const payload = file || (body === undefined ? undefined : JSON.stringify(body));
+  return { method, headers, body: payload };
+}
+
+async function send(url, options) {
   try {
-    res = await fetch(`${API_URL}${path}`, {
-      method,
-      headers,
-      body: file || (body ? JSON.stringify(body) : undefined),
-    });
+    return await fetch(url, options);
   } catch {
     throw new Error('Cannot reach the server. Please try again.');
   }
+}
 
-  const data = res.status === 204 ? null : await res.json().catch(() => null);
+async function readJson(res) {
+  if (res.status === 204) return null;
+  return res.json().catch(() => null);
+}
+
+async function request(path, { method = 'GET', body, file } = {}) {
+  const token = getToken();
+  const res = await send(`${API_URL}${path}`, buildOptions(method, body, file, token));
+  const data = await readJson(res);
   if (res.status === 401 && token) announceSessionExpired();
   if (!res.ok) throw new Error(data?.message || `Request failed (${res.status})`);
   return data;
