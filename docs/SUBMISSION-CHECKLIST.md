@@ -25,12 +25,12 @@ Checked against the assessment brief (pages 3–9). **[x]** = done and verified 
 
 - [x] Component architecture: `docs/architecture.md` (8 diagrams)
 - [x] Code repository: https://github.com/AmanShahbaz/restaurant-ordering-system (**public**)
-- [x] Unit tests: 44 backend + 26 frontend, all passing
-- [x] Integration tests: 28 (real MongoDB and WebSockets), all passing
-- [x] System tests: 6 Playwright browser tests, all passing (also in CI against Docker)
+- [x] Unit tests: 48 backend + 35 frontend, all passing
+- [x] Integration tests: 34 (real MongoDB and WebSockets), all passing
+- [x] System tests: 11 Playwright browser tests, all passing (also in CI against Docker)
 - [x] Manual test plan with results: `docs/test-plan.md`, 28 of 30 cases done, screenshots in `docs/test-evidence/`
   - [ ] Fill in M25–M26 after the second-device test
-  - [ ] Decide on defect **D1** (guest menu page doesn't update live): fix and retest, or leave as a known issue
+  - [x] Defect **D1** (guest menu page didn't update live): fixed and retested on 14 Dec 2026
 - [ ] **User acceptance testing (UAT)** with real people, using the kit in `docs/uat/`
   - [ ] 5 or more participants, each with a signed consent form
   - [ ] Tasks timed and notes taken (`docs/uat/tasks.md`)

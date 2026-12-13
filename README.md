@@ -33,7 +33,7 @@ Demo accounts and a menu are added the first time it starts:
 |----------|-------------------|-------------|--------|
 | Customer | customer@demo.com | customer123 | Browse the menu, order, track orders live, cancel a placed order |
 | Kitchen  | kitchen@demo.com  | kitchen123  | Move orders placed → preparing → ready → completed, reject a placed order |
-| Admin    | admin@demo.com    | admin123    | Everything the kitchen can do, plus manage the menu (with photos), categories, users and feedback |
+| Admin    | admin@demo.com    | admin123    | Everything the kitchen can do, plus the **sales dashboard**, and managing the menu (with photos), categories, users and feedback |
 
 Anyone can read the **Contact us** page and send **Feedback** (links in the footer).
 Delivery is free on orders of Rs 3,000 or more; below that it costs Rs 150.
@@ -43,6 +43,9 @@ Dish photos are free Unsplash photos (see `frontend/public/images/dishes/CREDITS
 **Seeing the live updates:** log in as the customer in one tab and as the kitchen in another (each tab has its own login), then place an order.
 
 `npm run db:reset` deletes **all** data in the database used by option A and puts the demo data back.
+`npm run db:add-demo-menu` adds any demo categories and dishes an older database is missing (for example Burgers, Pizza and Sandwiches) without deleting anything.
+
+**What's on the site:** customers browse the menu by category (navbar **Categories** menu or the chips above the dishes), click any dish for its details, choose a quantity and add it to the cart. Admins land on the **Sales dashboard** (today's and this month's sales, total orders, best sellers, daily and monthly charts, recent orders and a searchable order history), calculated live from the orders in MongoDB.
 
 ## Tests and code quality
 
@@ -126,18 +129,19 @@ Logged-in requests send `Authorization: Bearer <token>`. Errors return `{ "messa
 | POST / PUT / DELETE | /api/users(/:id) | admin | POST `{name,email,password,role}`, PUT `{name,role}` (may be partial) |
 | POST | /api/images | admin | the photo file itself (JPG/PNG/WebP, max 2 MB) → `{url}` |
 | GET | /api/images/:id | public | the photo |
+| GET | /api/stats/sales | admin | Sales dashboard figures: today, this month, totals, daily and monthly series, top items, recent orders |
 | POST | /api/feedback | public | `{name,email,rating,message}` → feedback |
 | GET / DELETE | /api/feedback(/:id) | admin | `[{id,name,email,rating,message,createdAt}]` |
 
 ## WebSocket messages
 
-The browser connects to `/ws?token=<jwt>`. The server sends JSON:
+The browser connects to `/ws?token=<jwt>`, or to `/ws` with no token for a visitor who is not logged in. The server sends JSON:
 
 | Type | Sent to | Payload |
 |------|---------|---------|
 | `connection:ready` | the browser that connected | `{}` (login accepted) |
 | `order:created`, `order:updated` | staff, admins and the customer who placed it | the order |
-| `menu:updated` | everyone logged in | `{}` |
+| `menu:updated` | everyone, including visitors who are not logged in | `{}` |
 | `feedback:created` | admins | the feedback |
 
 The server closes the connection with code 4401 if the login is invalid, the account is deleted or its role changes. The browser then logs out.

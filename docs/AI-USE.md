@@ -24,6 +24,7 @@ Dates are from the commit history and the session.
 | 13 Dec 2026 | Wrote `docs/architecture.md` (diagrams and design practices), `docs/test-plan.md` and the UAT kit in `docs/uat/` | Documentation and architecture (A2, A3, A9) |
 | 13 Dec 2026 | Built a Word **report framework** (headings, word budgets, evidence: screenshots, diagrams, code excerpts, metrics). The paragraphs were left for the student to write | Structure (A2) |
 | 13 Dec 2026 | **Carried out the 30 manual test cases** in `docs/test-plan.md` by controlling Microsoft Edge with Playwright, recorded the observed results and screenshots (`docs/test-evidence/`), and logged defect D1 | Testing (A9) |
+| 14 Dec 2026 | Added the admin **sales dashboard** (statistics API using MongoDB aggregation, charts, order history), the centred responsive navbar with a **Categories** menu, clickable dishes with a **details pop-up** and quantity picker, the Burgers, Pizza and Sandwiches demo categories (free Unsplash photos), and fixed defect D1; wrote their tests | Code generation |
 | Throughout | Explained how to run and use the system, and explained errors | Guidance (A8) |
 
 ## What the AI did **not** do

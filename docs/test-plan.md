@@ -8,10 +8,10 @@ This plan covers every level of testing in the project: what is automated, what 
 
 | Level | What it checks | Tool | Where | How to run | Count |
 |---|---|---|---|---|---|
-| Unit (backend) | Order rules and input validation, with no database | Vitest | `backend/tests/unit/` | `npm run test:unit --prefix backend` | 44 |
-| Unit (frontend) | Cart maths, order status, validation, user roles | Vitest | `frontend/src/**/*.test.js` | `npm test --prefix frontend` | 26 |
-| Integration | HTTP request → Express → services → real MongoDB, and WebSockets with several real clients | Vitest + Supertest + ws | `backend/tests/integration/` | `npm run test:integration --prefix backend` | 28 |
-| System (end to end) | The whole running system in real browsers, several users at once | Playwright | `e2e/ordering.spec.js` | Start the system, then `npm run test:e2e` | 6 |
+| Unit (backend) | Order rules, input validation and sales-date helpers, with no database | Vitest | `backend/tests/unit/` | `npm run test:unit --prefix backend` | 48 |
+| Unit (frontend) | Cart maths, order status, validation, user roles, menu filtering, chart axes, hash router | Vitest | `frontend/src/**/*.test.js` | `npm test --prefix frontend` | 35 |
+| Integration | HTTP request → Express → services → real MongoDB (including sales statistics), and WebSockets with several real clients | Vitest + Supertest + ws | `backend/tests/integration/` | `npm run test:integration --prefix backend` | 34 |
+| System (end to end) | The whole running system in real browsers, several users at once | Playwright | `e2e/ordering.spec.js` | Start the system, then `npm run test:e2e` | 11 |
 | Static analysis | Lint errors, complexity, coverage | ESLint + Vitest coverage | `scripts/code-metrics.mjs` | `npm run test:coverage && npm run metrics` | – |
 | Manual system tests | Things best judged by a person: layout, multi-computer use, error messages | Browser | This document, section 4 | By hand | 30 |
 | User acceptance (UAT) | Whether real users can do real tasks | Volunteers | `docs/uat/` | By hand | – |
@@ -43,6 +43,8 @@ All automated tests run in the CI/CD pipeline on every push (`.github/workflows/
 ## 4. Manual test cases
 
 **Test run, 13 Dec 2026:** all cases were carried out on the Docker version (http://localhost:8080) by **Claude (AI) controlling Microsoft Edge with Playwright**, following each step as written and recording what actually happened. Screenshots are in [test-evidence/](test-evidence/). Result: **26 Pass, 1 Pass after correcting the test step (M02), 1 Partial with a defect logged (M27), 1 not completed and 1 not run (M25–M26: need a second device)**.
+
+**Update, 14 Dec 2026:** defect D1 was fixed and retested (see the defect log). The demo menu now has 16 dishes in 7 categories (Burgers, Pizza and Sandwiches were added), so M01 and M21 would now show 16 dishes.
 
 **Before you start:** reset to demo data. Open two different browsers (or one normal and one private window), because each window keeps its own login.
 
@@ -117,5 +119,5 @@ Record anything that fails here, then fix it and retest.
 
 | # | Test ID | What went wrong | Severity (high/medium/low) | Fixed in commit | Retest result |
 |---|---|---|---|---|---|
-| D1 | M27 | A menu page open in a **logged-out** (guest) browser does not update live when the admin changes the menu; it needs a refresh. Logged-in users do get the update. Cause: the browser only opens a WebSocket after login, and the server only accepts logged-in connections. | Low | | |
+| D1 | M27 | A menu page open in a **logged-out** (guest) browser does not update live when the admin changes the menu; it needs a refresh. Logged-in users do get the update. Cause: the browser only opens a WebSocket after login, and the server only accepts logged-in connections. | Fixed 14 Dec 2026: the server now accepts WebSocket connections without a token as "guest" (menu events only, never orders), and the browser always connects | Retested 14 Dec 2026: Pass (integration test "lets visitors who are not logged in receive menu changes, but no orders"; browser test "a visitor who is not logged in sees menu changes live") |
 | T1 | M02 | Defect in the **test case**, not the system: the steps kept "Desserts" selected while searching for "naan", but the filters combine, so "No dishes match your search." is correct behaviour. Step corrected to click "All" first. | Low | test plan updated | Pass |
