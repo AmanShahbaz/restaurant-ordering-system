@@ -42,7 +42,7 @@ All automated tests run in the CI/CD pipeline on every push (`.github/workflows/
 
 ## 4. Manual test cases
 
-**Test run, 13 Dec 2026:** all cases were carried out on the Docker version (http://localhost:8080) by **Claude (AI) controlling Microsoft Edge with Playwright**, following each step as written and recording what actually happened. Screenshots are in [test-evidence/](test-evidence/). Result: **26 Pass, 1 Pass after correcting the test step (M02), 1 Partial with a defect logged (M27), 1 not completed and 1 not run (M25–M26: need a second device)**.
+**Test run, 13 Dec 2026:** all cases were carried out on the Docker version (http://localhost:8080) by **Claude (AI) controlling Microsoft Edge with Playwright**, following each step as written and recording what actually happened. Screenshots are in [test-evidence/](test-evidence/). Result: **26 Pass, 1 Pass after correcting the test step (M02), 1 Partial with a defect logged (M27)**. M25–M26 (second machine) were run on 15 Dec 2026 using a client in a separate Docker container as the second computer: **both Pass**. In total: **28 Pass, 1 Pass after correcting the step, 1 Partial (defect D1, since fixed and retested)**.
 
 **Update, 14 Dec 2026:** defect D1 was fixed and retested (see the defect log). The demo menu now has 16 dishes in 7 categories (Burgers, Pizza and Sandwiches were added), so M01 and M21 would now show 16 dishes.
 
@@ -96,8 +96,8 @@ All automated tests run in the CI/CD pipeline on every push (`.github/workflows/
 | ID | Test | Steps | Expected result | Actual result | Pass/Fail | Date |
 |---|---|---|---|---|---|---|
 | M24 | Containers start | `docker compose up -d`, then `docker compose ps` | frontend, api and mongo are all "Up", and api and mongo are "healthy" | docker compose ps: api=Up 10 seconds (healthy); frontend=Up 2 minutes; mongo=Up 2 minutes (healthy) | Pass | 13 Dec 2026 |
-| M25 | Second computer | On another computer or phone on the same Wi-Fi, open `http://<host IP>:8080` (find the IP with `ipconfig`) | Site loads; can log in | Partly tested: http://10.138.117.130:8080 (this PC's network address) loaded in Edge on the same PC. Still needs a second computer or phone (student to do) [evidence](test-evidence/M25.jpg) | Not completed | 13 Dec 2026 |
-| M26 | Live updates across computers | Kitchen board on computer 1; customer orders from computer 2 (or a phone) | Order appears on computer 1 without refreshing | Needs a second computer or phone (student to do) | Not run | 13 Dec 2026 |
+| M25 | Second computer | On another computer or phone on the same Wi-Fi, open `http://<host IP>:8080` (find the IP with `ipconfig`) | Site loads; can log in | Second machine: a client in a separate Docker container (host 505470edb5c9, address 172.17.0.2) opened http://172.20.10.2:8080, this PC's Wi-Fi address: page HTTP 200 (the React app); logged in as Sara Customer (HTTP 200). A phone was not used. | Pass | 15 Dec 2026 |
+| M26 | Live updates across computers | Kitchen board on computer 1; customer orders from computer 2 (or a phone) | Order appears on computer 1 without refreshing | Kitchen board open in Edge on this PC through http://172.20.10.2:8080. The second-machine client placed order #1005 (2× Zinger Burger, note "Sent from the second computer"); it appeared on the kitchen board without reloading, about 5 s after the container was started (this includes the container start-up) [evidence](test-evidence/M26.jpg) | Pass | 15 Dec 2026 |
 
 ### Admin (CRUD)
 

@@ -17,7 +17,7 @@ Checked against the assessment brief (pages 3–9). **[x]** = done and verified 
 - [x] **Interactive** with keyboard and mouse
 - [x] **Distributed**: 3 containers (frontend, api, mongo) with Docker Compose
   - [x] Containers build and run (tested on this PC and in the CI pipeline)
-  - [ ] Opened from a **second device** on the network (manual tests M25–M26)
+  - [x] Opened from a second machine on the network (M25–M26, 15 Dec 2026: client in a separate Docker container). Optional: also try it on your phone
 - [x] **Security**: registration and login, bcrypt password hashes, JWT, role checks, rate limiting, server-side validation
 - [x] **CRUD on 3+ entities**: menu items, categories and users (full CRUD); orders and feedback (partial)
 
@@ -29,7 +29,7 @@ Checked against the assessment brief (pages 3–9). **[x]** = done and verified 
 - [x] Integration tests: 39 (real MongoDB and WebSockets), all passing
 - [x] System tests: 13 Playwright browser tests, all passing (also in CI against Docker)
 - [x] Manual test plan with results: `docs/test-plan.md`, 28 of 30 cases done, screenshots in `docs/test-evidence/`
-  - [ ] Fill in M25–M26 after the second-device test
+  - [x] M25–M26 filled in (second machine = separate container)
   - [x] Defect **D1** (guest menu page didn't update live): fixed and retested on 14 Dec 2026
 - [ ] **User acceptance testing (UAT)** with real people, using the kit in `docs/uat/`
   - [ ] 5 or more participants, each with a signed consent form

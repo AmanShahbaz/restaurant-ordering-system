@@ -28,13 +28,14 @@ Dates are from the commit history and the session.
 | 14 Dec 2026 | Added **print the bill** (receipt preview and print-only view) to My orders, the kitchen board and the dashboard's order history, with tests | Code generation |
 | 14 Dec 2026 | Added **payment methods** at checkout (cash, card on delivery, and demo online/card payment with no real money), payment status on orders, kitchen tickets, bills and the dashboard; fixed the phone layout of two-column pages; with tests | Code generation |
 | 14 Dec 2026 | Replaced nginx with a Node.js web server (`frontend/web-server/`) so that only Node.js servers and MongoDB are used, with tests | Code generation |
+| 15 Dec 2026 | Re-ran all automated tests (155 passed) and **carried out manual tests M25–M26** using a client in a separate Docker container as the second machine; drafted the full report text and appendices | Testing (A9), report drafting |
 | Throughout | Explained how to run and use the system, and explained errors | Guidance (A8) |
 
 ## What the AI did **not** do
 
-- It did not write the report's paragraphs or record the video.
+- It did not record the video.
 - It did not run user acceptance testing or produce any results for `docs/uat/results.md`. Those must come from real sessions with real people.
-- It did not test from a second computer or phone (manual cases M25–M26).
+- It did not test with a real phone; M25–M26 used a separate container as the second machine.
 - It did not sign in to GitHub; the student approved the sign-in.
 
 ## To complete (student)
